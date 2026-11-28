@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escalera de Conversación · Разговорный испанский A1–B2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #F7F4EB;
+      --surface: #FDFBF7;
+      --border-warm: #E6DFD3;
+      --text-espresso: #2D241E;
+      --text-muted: #6E6259;
+      --accent-sage: #B4E3B7;
+      --accent-sage-dark: #3B7A47;
+      --accent-coral: #E05A70;
+      --accent-yellow: #F6D55C;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-espresso);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE3;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC6B8;
+      border-radius: 999px;
+    }
+
+    /* Slot Machine Lever & Reel Animations */
+    .lever-ball {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lever-pulled .lever-ball {
+      transform: translateY(74px) scale(0.95);
+    }
+    .lever-shaft {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: bottom center;
+    }
+    .lever-pulled .lever-shaft {
+      transform: scaleY(0.28);
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#F6D55C]/50">
+
+  <!-- TOP NAVIGATION / HEADER -->
+  <header class="sticky top-0 z-30 bg-[#F7F4EB]/90 backdrop-blur-md border-b border-[#E6DFD3]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-home" class="text-left group focus:outline-none">
+          <div class="flex items-center gap-2">
+            <span class="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-[#2D241E] group-hover:text-[#E05A70] transition-colors">
+              Escalera de Conversación
+            </span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#B4E3B7]/60 text-[#265630] border border-[#3B7A47]/20">
+              Español A1–B2
+            </span>
+          </div>
+          <p class="text-xs text-[#6E6259]">Тренажёр разговорной практики · Испанский язык</p>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Global Progress Pill -->
+        <div class="flex items-center gap-2 bg-white border border-[#E6DFD3] px-3 py-1.5 rounded-full shadow-2xs text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-[#3B7A47]"></span>
+          <span id="global-progress-text">0 / 32 hechos</span>
+        </div>
+
+        <!-- Question Machine Trigger -->
+        <button id="btn-open-machine" class="flex items-center gap-1.5 bg-[#E05A70] hover:bg-[#cc4a60] active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-full shadow-sm transition-all cursor-pointer">
+          <span class="text-base leading-none">🎰</span>
+          <span>Ruleta</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main id="app-root" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered by JS -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#E6DFD3] bg-[#FDFBF7] mt-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 pb-14 sm:pb-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6259]">
+      <div>
+        <span class="font-semibold text-[#2D241E]">Escalera de Conversación</span> · Интерактивный каркас для практики речи (A1–B2)
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="btn-reset-progress" class="hover:text-[#E05A70] underline underline-offset-2 transition-colors cursor-pointer">
+          Сбросить прогресс
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTHOR CORNER PLAQUE -->
+  <div
+    aria-label="Автор проекта"
+    style="background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #E6DDD3; box-shadow: 0 2px 10px rgba(62, 39, 35, 0.08);"
+    class="fixed bottom-4 right-4 z-40 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#5C473C] flex items-center gap-2 select-none transition-transform hover:scale-[1.02]"
+  >
+    <span class="w-1.5 h-1.5 rounded-full bg-[#E05A70]"></span>
+    <span>by Kristina Kukharenko</span>
+  </div>
+
+  <!-- QUESTION MACHINE MODAL ("Однорукий бандит") -->
+  <div id="machine-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2D241E]/60 backdrop-blur-xs transition-opacity">
+    <div class="relative w-full max-w-md bg-[#4A352A] text-[#FDFBF7] rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-[#6B4F40]">
+      <!-- Close Button -->
+      <button id="btn-close-machine" aria-label="Закрыть" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#FDFBF7] text-[#2D241E] border border-[#E6DFD3] shadow-md flex items-center justify-center font-bold hover:bg-[#F6D55C] transition-colors cursor-pointer">
+        ✕
+      </button>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-editorial text-2xl font-bold tracking-tight text-[#FDFBF7]">Ruleta de Preguntas</h2>
+        <div class="flex gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#E05A70]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#F6D55C]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#B4E3B7]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#E05A70]"></span>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="space-y-2.5 mb-5">
+        <div class="relative">
+          <select id="machine-level-select" class="w-full appearance-none bg-[#38271E] border border-[#6B4F40] text-[#FDFBF7] text-sm font-medium rounded-xl px-3.5 py-2.5 pr-9 focus:outline-none focus:border-[#F6D55C] cursor-pointer">
+            <option value="ALL">Todos los niveles (A1–B2)</option>
+            <option value="A1">A1 · Acceso (Начальный)</option>
+            <option value="A2">A2 · Plataforma (Элементарный)</option>
+            <option value="B1">B1 · Umbral (Средний)</option>
+            <option value="B2">B2 · Avanzado (Выше среднего)</option>
+          </select>
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#D5C7BC]">⇅</span>
+        </div>
+
+        <div class="relative">
+          <select id="machine-topic-select" class="w-full appearance-none bg-[#38271E] border border-[#6B4F40] text-[#FDFBF7] text-sm font-medium rounded-xl px-3.5 py-2.5 pr-9 focus:outline-none focus:border-[#F6D55C] cursor-pointer">
+            <option value="ALL">Todos los temas</option>
+          </select>
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#D5C7BC]">⇅</span>
+        </div>
+      </div>
+
+      <!-- Slot Reel + Lever Container -->
+      <div class="flex items-center gap-3 sm:gap-4 mb-5">
+        <!-- Drum Window -->
+        <div class="flex-1 bg-[#FDFBF7] text-[#2D241E] rounded-2xl p-3 shadow-inner border-2 border-[#E6DFD3] relative overflow-hidden h-48 flex flex-col justify-between">
+          <!-- Top Faded Question -->
+          <div id="reel-prev" class="text-center text-xs text-[#6E6259]/60 line-clamp-2 px-2 select-none transition-all duration-150">
+            ¿Cómo es un día normal en tu vida?
+          </div>
+
+          <!-- Active Highlighted Window -->
+          <div class="relative my-1 py-3 px-3 rounded-xl border-2 border-[#E05A70] bg-white shadow-xs flex items-center justify-center min-h-[82px]">
+            <span class="absolute -left-2 text-[#E05A70] text-xs">▶</span>
+            <p id="reel-current" class="text-center font-semibold text-sm sm:text-base leading-snug text-[#2D241E] transition-all duration-150">
+              ¿Qué te gusta hacer los fines de semana?
+            </p>
+            <span class="absolute -right-2 text-[#E05A70] text-xs">◀</span>
+          </div>
+
+          <!-- Bottom Faded Question -->
+          <div id="reel-next" class="text-center text-xs text-[#6E6259]/60 line-clamp-2 px-2 select-none transition-all duration-150">
+            ¿Cuál es tu comida favorita y por qué?
+          </div>
+        </div>
+
+        <!-- Interactive Slot Lever -->
+        <button id="btn-pull-lever" type="button" title="Тянуть рычаг" class="flex flex-col items-center justify-end h-44 w-10 select-none cursor-pointer group focus:outline-none">
+          <div class="relative flex flex-col items-center h-32 w-full justify-end">
+            <!-- Ball -->
+            <div class="lever-ball z-10 w-7 h-7 rounded-full bg-gradient-to-br from-[#F48A9B] to-[#E05A70] shadow-md border border-white/40 group-hover:scale-105"></div>
+            <!-- Metal Shaft -->
+            <div class="lever-shaft w-2 h-24 bg-gradient-to-r from-[#D6CEC2] via-white to-[#B3A89A] rounded-t-full -mt-1"></div>
+            <!-- Base -->
+            <div class="w-8 h-5 rounded-md bg-[#2A1D16] border border-[#6B4F40] shadow-inner"></div>
+          </div>
+          <span class="text-[10px] font-bold tracking-widest uppercase text-[#D5C7BC] mt-1.5">TIRAR</span>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-spin-reel" class="flex-1 bg-[#E05A70] hover:bg-[#cf4c62] active:scale-95 text-white font-bold py-3 px-4 rounded-full shadow-md transition-all cursor-pointer text-sm">
+          ¡Girar! (Крутить)
+        </button>
+        <button id="btn-open-spun-question" class="flex-1 bg-[#B4E3B7] hover:bg-[#a1d8a5] active:scale-95 text-[#1F4726] font-bold py-3 px-4 rounded-full shadow-md transition-all cursor-pointer text-sm">
+          Abrir tarjeta →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (No native confirm/alert used) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2D241E]/50 backdrop-blur-xs">
+    <div class="bg-[#FDFBF7] border border-[#E6DFD3] rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 class="font-editorial text-xl font-bold text-[#2D241E] mb-2">¿Reiniciar progreso?</h3>
+      <p class="text-sm text-[#6E6259] mb-5">Все отметки о пройденных вопросах на этом устройстве будут очищены. Это действие нельзя отменить.</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#E6DFD3] hover:bg-[#EFECE3] cursor-pointer">
+          Отмена
+        </button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#E05A70] text-white hover:bg-[#cc4a60] cursor-pointer">
+          Да, сбросить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. БАЗА ДАННЫХ УРОВНЕЙ, ТЕМ И ВОПРОСОВ (SPANISH_CURRICULUM)
+     * ============================================================================
+     * Как добавлять новый контент:
+     * 1. Выберите нужный уровень ('A1', 'A2', 'B1' или 'B2').
+     * 2. Добавьте новый объект темы в массив `topics` по образцу:
+     *    {
+     *      id: 'уникальный_id_темы',
+     *      title: 'Название темы на испанском',
+     *      ruTitle: 'Перевод темы на русский',
+     *      questions: [
+     *        {
+     *          id: 'уникальный_id_вопроса',
+     *          es: 'Вопрос на испанском?',
+     *          ru: 'Перевод вопроса на русский?',
+     *          words: [
+     *            { es: 'слово или фраза', ru: 'перевод' }
+     *          ],
+     *          grammar: {
+     *            rule: 'НАЗВАНИЕ ГРАММАТИЧЕСКОЙ ТЕМЫ',
+     *            example: 'Пример использования в ответе...'
+     *          }
+     *        }
+     *      ]
+     *    }
+     * 3. Общий словарь уровня (`vocabularyBank`) собирается автоматически из всех слов
+     *    всех тем этого уровня, а также вы можете добавить туда дополнительные слова!
+     */
+    const SPANISH_CURRICULUM = {
+      A1: {
+        code: "A1",
+        name: "Acceso",
+        ruName: "Начальный уровень",
+        tagline: "Базовые ситуации, знакомство, еда и повседневные привычки",
+        description: "Учимся рассказывать о себе, своей семье, распорядке дня и любимой еде простыми и точными фразами.",
+        cardBg: "#FCEEE9",
+        badgeBg: "#F6D55C",
+        topics: [
+          {
+            id: "a1-rutina",
+            title: "Presentaciones y rutina diaria",
+            ruTitle: "Знакомство и распорядок дня",
+            questions: [
+              {
+                id: "a1-q1",
+                es: "¿Cómo es un día normal en tu vida desde que te despiertas?",
+                ru: "Как проходит твой обычный день с момента пробуждения?",
+                words: [
+                  { es: "despertarse", ru: "просыпаться" },
+                  { es: "desayunar café con tostadas", ru: "завтракать кофе с тостами" },
+                  { es: "ir al trabajo / a clase", ru: "идти на работу / на учёбу" },
+                  { es: "por la tarde", ru: "днём / после обеда" },
+                  { es: "acostarse temprano", ru: "ложиться спать рано" }
+                ],
+                grammar: {
+                  rule: "PRESENTE DE INDICATIVO + VERBOS REFLEXIVOS",
+                  example: "Normalmente me despierto a las siete y me ducho rápido..."
+                }
+              },
+              {
+                id: "a1-q2",
+                es: "¿Qué te gusta hacer en tu tiempo libre los fines de semana?",
+                ru: "Что тебе нравится делать в свободное время на выходных?",
+                words: [
+                  { es: "quedar con amigos", ru: "встречаться с друзьями" },
+                  { es: "pasear por el parque", ru: "гулять по парку" },
+                  { es: "ver series en casa", ru: "смотреть сериалы дома" },
+                  { es: "descansar mucho", ru: "много отдыхать" },
+                  { es: "hacer deporte", ru: "заниматься спортом" }
+                ],
+                grammar: {
+                  rule: "VERBO GUSTAR (ME GUSTA + INFINITIVO)",
+                  example: "Los sábados me gusta dormir hasta tarde y salir a caminar..."
+                }
+              },
+              {
+                id: "a1-q3",
+                es: "¿Cómo es tu familia o las personas con las que vives?",
+                ru: "Какая у тебя семья или люди, с которыми ты живёшь?",
+                words: [
+                  { es: "vivir solo / en familia", ru: "жить одному / с семьёй" },
+                  { es: "tener hermanos", ru: "иметь братьев и сестёр" },
+                  { es: "ser muy simpático", ru: "быть очень приятным / милым" },
+                  { es: "llevarse bien", ru: "хорошо ладить" },
+                  { es: "una mascota", ru: "домашний питомец" }
+                ],
+                grammar: {
+                  rule: "SER vs TENER (ОПИСАНИЕ И ПРИНАДЛЕЖНОСТЬ)",
+                  example: "Tengo una hermana mayor; ella es muy divertida y trabaja en..."
+                }
+              },
+              {
+                id: "a1-q4",
+                es: "¿Por qué estudias español y qué es lo más fácil para ti?",
+                ru: "Почему ты учишь испанский и что для тебя самое лёгкое?",
+                words: [
+                  { es: "viajar a España", ru: "путешествовать в Испанию" },
+                  { es: "la pronunciación", ru: "произношение" },
+                  { es: "entender canciones", ru: "понимать песни" },
+                  { es: "practicar todos los días", ru: "практиковаться каждый день" },
+                  { es: "un idioma bonito", ru: "красивый язык" }
+                ],
+                grammar: {
+                  rule: "PORQUE + CAUSA (ПРИЧИНА)",
+                  example: "Estudio español porque quiero viajar y hablar con la gente local..."
+                }
+              }
+            ]
+          },
+          {
+            id: "a1-comida",
+            title: "Comida, cafés y compras",
+            ruTitle: "Еда, кафе и покупки",
+            questions: [
+              {
+                id: "a1-q5",
+                es: "¿Cuál es tu comida favorita y qué ingredientes lleva?",
+                ru: "Какая твоя любимая еда и какие ингредиенты в неё входят?",
+                words: [
+                  { es: "plato favorito", ru: "любимое блюдо" },
+                  { es: "estar riquísimo", ru: "быть очень вкусным" },
+                  { es: "llevar verduras y carne", ru: "содержать овощи и мясо" },
+                  { es: "cocinar en casa", ru: "готовить дома" },
+                  { es: "sin azúcar", ru: "без сахара" }
+                ],
+                grammar: {
+                  rule: "ESTAR + ADJETIVO (ВКУС ЕДЫ)",
+                  example: "Mi plato favorito es la tortilla española porque está riquísima..."
+                }
+              },
+              {
+                id: "a1-q6",
+                es: "¿Qué sueles pedir cuando vas a una cafetería o restaurante?",
+                ru: "Что ты обычно заказываешь, когда идёшь в кафе или ресторан?",
+                words: [
+                  { es: "de primer plato", ru: "на первое" },
+                  { es: "un café con leche", ru: "кофе с молоком" },
+                  { es: "la cuenta, por favor", ru: "счёт, пожалуйста" },
+                  { es: "de postre", ru: "на десерт" },
+                  { es: "agua sin gas", ru: "вода без газа" }
+                ],
+                grammar: {
+                  rule: "SOLER + INFINITIVO (ОБЫЧНОЕ ДЕЙСТВИЕ)",
+                  example: "Cuando voy a una cafetería, suelo pedir un zumo de naranja y..."
+                }
+              },
+              {
+                id: "a1-q7",
+                es: "¿Dónde prefieres hacer la compra: en el supermercado o en el mercado?",
+                ru: "Где ты предпочитаешь делать покупки: в супермаркете или на рынке?",
+                words: [
+                  { es: "fruta fresca", ru: "свежие фрукты" },
+                  { es: "más barato / más caro", ru: "дешевле / дороже" },
+                  { es: "cerca de mi casa", ru: "рядом с моим домом" },
+                  { es: "hacer la lista", ru: "составлять список" },
+                  { es: "pagar con tarjeta", ru: "платить картой" }
+                ],
+                grammar: {
+                  rule: "PREFERIR + INFINITIVO / SUSTANTIVO",
+                  example: "Prefiero ir al mercado porque la fruta es más fresca y..."
+                }
+              },
+              {
+                id: "a1-q8",
+                es: "¿Te gusta cocinar o prefieres pedir comida a domicilio?",
+                ru: "Тебе нравится готовить или ты предпочитаешь заказывать еду на дом?",
+                words: [
+                  { es: "preparar la cena", ru: "готовить ужин" },
+                  { es: "pedir comida a domicilio", ru: "заказывать еду на дом" },
+                  { es: "no tener tiempo", ru: "не иметь времени" },
+                  { es: "comida saludable", ru: "здоровая еда" },
+                  { es: "a veces", ru: "иногда" }
+                ],
+                grammar: {
+                  rule: "EXPRESIONES DE FRECUENCIA (SIEMPRE, A VECES, NUNCA)",
+                  example: "A veces cocino pasta en casa, pero los viernes pido pizza..."
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      A2: {
+        code: "A2",
+        name: "Plataforma",
+        ruName: "Элементарный уровень",
+        tagline: "Путешествия, городская среда, планы и прошлый опыт",
+        description: "Обсуждаем поездки, сравниваем города, делимся воспоминаниями и строим планы на будущее.",
+        cardBg: "#EDF6EE",
+        badgeBg: "#B4E3B7",
+        topics: [
+          {
+            id: "a2-viajes",
+            title: "Viajes, transporte y ciudad",
+            ruTitle: "Путешествия, транспорт и город",
+            questions: [
+              {
+                id: "a2-q1",
+                es: "¿Cuál fue el último viaje que hiciste y qué es lo que más te gustó?",
+                ru: "Каким было твоё последнее путешествие и что тебе понравилось больше всего?",
+                words: [
+                  { es: "el año pasado", ru: "в прошлом году" },
+                  { es: "alojarse en un hotel", ru: "остановиться в отеле" },
+                  { es: "probar platos típicos", ru: "попробовать местные блюда" },
+                  { es: "sacar muchas fotos", ru: "сделать много фото" },
+                  { es: "lo mejor del viaje", ru: "лучшее в поездке" }
+                ],
+                grammar: {
+                  rule: "PRETÉRITO INDEFINIDO (ЗАВЕРШЁННОЕ ПРОШЛОЕ)",
+                  example: "El verano pasado fui a Valencia y me encantó la arquitectura..."
+                }
+              },
+              {
+                id: "a2-q2",
+                es: "¿Cómo te mueves normalmente por tu ciudad y qué transporte prefieres?",
+                ru: "Как ты обычно передвигаешься по своему городу и какой транспорт предпочитаешь?",
+                words: [
+                  { es: "el transporte público", ru: "общественный транспорт" },
+                  { es: "ir en metro / en bici", ru: "ехать на метро / на велосипеде" },
+                  { es: "evitar los atascos", ru: "избегать пробок" },
+                  { es: "tardar veinte minutos", ru: "занимать двадцать минут" },
+                  { es: "ir a pie", ru: "идти пешком" }
+                ],
+                grammar: {
+                  rule: "IR EN + MEDIO DE TRANSPORTE",
+                  example: "Normalmente voy en metro porque es más rápido que el coche..."
+                }
+              },
+              {
+                id: "a2-q3",
+                es: "¿Prefieres vivir en el centro de una gran ciudad o en un pueblo tranquilo?",
+                ru: "Ты предпочитаешь жить в центре большого города или в спокойном городке?",
+                words: [
+                  { es: "haber mucho ruido", ru: "быть шумным (много шума)" },
+                  { es: "estar rodeado de naturaleza", ru: "быть окружённым природой" },
+                  { es: "tener todo a mano", ru: "иметь всё под рукой" },
+                  { es: "la vida cultural", ru: "культурная жизнь" },
+                  { es: "más tranquilo", ru: "спокойнее" }
+                ],
+                grammar: {
+                  rule: "COMPARATIVOS (MÁS... QUE / MENOS... QUE)",
+                  example: "En un pueblo la vida es más tranquila, pero en la ciudad hay más..."
+                }
+              },
+              {
+                id: "a2-q4",
+                es: "¿Qué cosas nunca faltan en tu maleta cuando vas de vacaciones?",
+                ru: "Каких вещей всегда хватает (никогда не забываешь) в твоём чемодане в отпуске?",
+                words: [
+                  { es: "hacer la maleta", ru: "собирать чемодан" },
+                  { es: "el cargador del móvil", ru: "зарядка для телефона" },
+                  { es: "ropa cómoda", ru: "удобная одежда" },
+                  { es: "las gafas de sol", ru: "солнцезащитные очки" },
+                  { es: "por si acaso", ru: "на всякий случай" }
+                ],
+                grammar: {
+                  rule: "HAY QUE / TENER QUE + INFINITIVO",
+                  example: "Siempre tengo que llevar un buen libro y auriculares para el avión..."
+                }
+              }
+            ]
+          },
+          {
+            id: "a2-planes",
+            title: "Planes, tiempo libre y experiencias",
+            ruTitle: "Планы, досуг и впечатления",
+            questions: [
+              {
+                id: "a2-q5",
+                es: "¿Qué planes tienes para las próximas vacaciones o para este verano?",
+                ru: "Какие у тебя планы на ближайший отпуск или на это лето?",
+                words: [
+                  { es: "ir a la playa / a la montaña", ru: "поехать на пляж / в горы" },
+                  { es: "desconectar del trabajo", ru: "отключиться от работы" },
+                  { es: "visitar un lugar nuevo", ru: "посетить новое место" },
+                  { es: "todavía no lo sé", ru: "я ещё не знаю" },
+                  { es: "pasar tiempo en familia", ru: "провести время с семьёй" }
+                ],
+                grammar: {
+                  rule: "IR A + INFINITIVO (БЛИЖАЙШИЕ ПЛАНЫ)",
+                  example: "Este verano voy a viajar al norte de España con unos amigos..."
+                }
+              },
+              {
+                id: "a2-q6",
+                es: "¿Alguna vez has probado un deporte extremo o una actividad diferente?",
+                ru: "Ты когда-нибудь пробовал экстремальный спорт или необычное занятие?",
+                words: [
+                  { es: "hacer senderismo", ru: "ходить в пешие походы" },
+                  { es: "tener miedo a las alturas", ru: "бояться высоты" },
+                  { es: "una experiencia inolvidable", ru: "незабываемый опыт" },
+                  { es: "atreverse a probar", ru: "осмелиться попробовать" },
+                  { es: "alguna vez / nunca", ru: "когда-нибудь / никогда" }
+                ],
+                grammar: {
+                  rule: "PRETÉRITO PERFECTO (ЖИЗНЕННЫЙ ОПЫТ)",
+                  example: "Una vez he hecho surf y fue muy difícil pero divertido..."
+                }
+              },
+              {
+                id: "a2-q7",
+                es: "¿Cómo celebras normalmente tu cumpleaños? ¿Prefieres fiestas grandes o algo íntimo?",
+                ru: "Как ты обычно празднуешь свой день рождения? Большие вечеринки или что-то камерное?",
+                words: [
+                  { es: "organizar una cena", ru: "организовать ужин" },
+                  { es: "soplar las velas", ru: "задувать свечи" },
+                  { es: "recibir regalos", ru: "получать подарки" },
+                  { es: "un grupo pequeño", ru: "небольшая компания" },
+                  { es: "pasarlo genial", ru: "отлично провести время" }
+                ],
+                grammar: {
+                  rule: "PRONOMBRES DE OBJETO DIRECTO (LO, LA, LOS, LAS)",
+                  example: "Normalmente lo celebro en un restaurante tranquilo con mis..."
+                }
+              },
+              {
+                id: "a2-q8",
+                es: "¿Qué tipo de películas, libros o música te ayudan a relajarte?",
+                ru: "Какие фильмы, книги или музыка помогают тебе расслабиться?",
+                words: [
+                  { es: "una novela de misterio", ru: "детективный роман" },
+                  { es: "escuchar música tranquila", ru: "слушать спокойную музыку" },
+                  { es: "despejar la mente", ru: "проветрить голову / отвлечься" },
+                  { es: "recomendar una película", ru: "порекомендовать фильм" },
+                  { es: "basado en hechos reales", ru: "основанный на реальных событиях" }
+                ],
+                grammar: {
+                  rule: "ME AYUDA A + INFINITIVO",
+                  example: "Leer antes de dormir me ayuda a relajarme después de un día largo..."
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      B1: {
+        code: "B1",
+        name: "Umbral",
+        ruName: "Средний уровень",
+        tagline: "Работа, здоровье, привычки и аргументация своего мнения",
+        description: "Выражаем мнение, даём советы, описываем рабочие проекты и говорим о балансе между работой и жизнью.",
+        cardBg: "#FCF4DF",
+        badgeBg: "#F6D55C",
+        topics: [
+          {
+            id: "b1-trabajo",
+            title: "Trabajo, estudios y proyectos",
+            ruTitle: "Работа, учёба и проекты",
+            questions: [
+              {
+                id: "b1-q1",
+                es: "¿Qué ventajas y desventajas tiene trabajar desde casa frente a ir a la oficina?",
+                ru: "Какие плюсы и минусы у работы из дома по сравнению с офисом?",
+                words: [
+                  { es: "el teletrabajo", ru: "удалённая работа" },
+                  { es: "ahorrar tiempo en desplazamientos", ru: "экономить время на дорогу" },
+                  { es: "conciliar la vida laboral y personal", ru: "совмещать работу и личную жизнь" },
+                  { es: "sentirse aislado", ru: "чувствовать себя изолированным" },
+                  { es: "el modelo híbrido", ru: "гибридный формат" }
+                ],
+                grammar: {
+                  rule: "POR UN LADO... POR OTRO LADO (АРГУМЕНТАЦИЯ)",
+                  example: "Por un lado, el teletrabajo te da flexibilidad; por otro lado, cuesta desconectar..."
+                }
+              },
+              {
+                id: "b1-q2",
+                es: "¿Qué cualidades crees que debe tener un buen jefe o líder de equipo?",
+                ru: "Какими качествами, по-твоему, должен обладать хороший руководитель или лидер команды?",
+                words: [
+                  { es: "saber escuchar", ru: "уметь слушать" },
+                  { es: "confiar en su equipo", ru: "доверять своей команде" },
+                  { es: "dar feedback constructivo", ru: "давать конструктивную обратную связь" },
+                  { es: "ser empático y justo", ru: "быть эмпатичным и справедливым" },
+                  { es: "motivar a los demás", ru: "мотивировать остальных" }
+                ],
+                grammar: {
+                  rule: "CREO QUE + INDICATIVO vs NO CREO QUE + SUBJUNTIVO",
+                  example: "Creo que un buen líder escucha primero, y no creo que deba controlar cada detalle..."
+                }
+              },
+              {
+                id: "b1-q3",
+                es: "¿Cómo organizas tu tiempo cuando tienes muchas tareas pendientes?",
+                ru: "Как ты организуешь своё время, когда у тебя много незавершённых задач?",
+                words: [
+                  { es: "establecer prioridades", ru: "расставлять приоритеты" },
+                  { es: "evitar las distracciones", ru: "избегать отвлекающих факторов" },
+                  { es: "cumplir con los plazos", ru: "укладываться в дедлайны" },
+                  { es: "hacer descansos cortos", ru: "делать короткие перерывы" },
+                  { es: "procrastinar", ru: "прокрастинировать" }
+                ],
+                grammar: {
+                  rule: "CUANDO + SUBJUNTIVO / INDICATIVO (ПРИВЫЧКИ)",
+                  example: "Cuando tengo mucho trabajo, apago las notificaciones del móvil y..."
+                }
+              },
+              {
+                id: "b1-q4",
+                es: "Si pudieras aprender una habilidad nueva este año sin preocuparte por el dinero, ¿cuál elegirías?",
+                ru: "Если бы ты мог освоить новый навык в этом году, не думая о деньгах, что бы ты выбрал?",
+                words: [
+                  { es: "tocar un instrumento", ru: "играть на инструменте" },
+                  { es: "hablar en público", ru: "выступать на публике" },
+                  { es: "la fotografía digital", ru: "цифровая фотография" },
+                  { es: "desarrollar la creatividad", ru: "развивать креативность" },
+                  { es: "valer la pena", ru: "стоять того" }
+                ],
+                grammar: {
+                  rule: "CONDICIONAL SIMPLE (SI PUDIERA... ELEGIRÍA)",
+                  example: "Si tuviera más tiempo libre, aprendería a cocinar comida asiática..."
+                }
+              }
+            ]
+          },
+          {
+            id: "b1-salud",
+            title: "Salud, hábitos y bienestar",
+            ruTitle: "Здоровье, привычки и благополучие",
+            questions: [
+              {
+                id: "b1-q5",
+                es: "¿Qué pequeño hábito diario mejora mucho tu estado de ánimo o tu energía?",
+                ru: "Какая маленькая ежедневная привычка сильно улучшает твоё настроение или энергию?",
+                words: [
+                  { es: "dormir ocho horas", ru: "спать восемь часов" },
+                  { es: "salir a caminar al aire libre", ru: "выходить гулять на свежий воздух" },
+                  { es: "reducir el estrés", ru: "снижать уровень стресса" },
+                  { es: "mantenerse hidratado", ru: "пить достаточно воды" },
+                  { es: "notar la diferencia", ru: "замечать разницу" }
+                ],
+                grammar: {
+                  rule: "LO QUE MÁS ME AYUDA ES... (ВЫДЕЛЕНИЕ ГЛАВНОГО)",
+                  example: "Lo que más me ayuda a tener energía es caminar media hora por la mañana..."
+                }
+              },
+              {
+                id: "b1-q6",
+                es: "¿Crees que hoy en día la gente está demasiado obsesionada con la productividad?",
+                ru: "Считаешь ли ты, что сегодня люди слишком одержимы продуктивностью?",
+                words: [
+                  { es: "estar siempre ocupado", ru: "быть постоянно занятым" },
+                  { es: "sentirse culpable por descansar", ru: "чувствовать вину за отдых" },
+                  { es: "el agotamiento mental", ru: "ментальное выгорание" },
+                  { es: "encontrar el equilibrio", ru: "найти баланс" },
+                  { es: "bajar el ritmo", ru: "сбавить темп" }
+                ],
+                grammar: {
+                  rule: "ES IMPORTANTE QUE + PRESENTE DE SUBJUNTIVO",
+                  example: "Es fundamental que aprendamos a descansar sin sentirnos culpables..."
+                }
+              },
+              {
+                id: "b1-q7",
+                es: "¿Qué consejo le darías a un amigo que quiere empezar a hacer deporte pero le cuesta?",
+                ru: "Какой совет ты бы дал другу, который хочет начать заниматься спортом, но ему тяжело?",
+                words: [
+                  { es: "empezar poco a poco", ru: "начинать понемногу" },
+                  { es: "buscar una actividad divertida", ru: "найти увлекательное занятие" },
+                  { es: "entrenar acompañado", ru: "тренироваться за компанию" },
+                  { es: "no rendirse al principio", ru: "не сдаваться в начале" },
+                  { es: "la constancia", ru: "постоянство / регулярность" }
+                ],
+                grammar: {
+                  rule: "YO EN TU LUGAR + CONDICIONAL / TE ACONSEJO QUE + SUBJUNTIVO",
+                  example: "Yo en su lugar empezaría con veinte minutos tres veces por semana..."
+                }
+              },
+              {
+                id: "b1-q8",
+                es: "¿Cómo afecta el uso del teléfono móvil antes de dormir a nuestro descanso?",
+                ru: "Как использование мобильного телефона перед сном влияет на наш отдых?",
+                words: [
+                  { es: "la luz de las pantallas", ru: "свет экранов" },
+                  { es: "costar conciliar el sueño", ru: "с трудом засыпать" },
+                  { es: "revisar las redes sociales", ru: "проверять соцсети" },
+                  { es: "dejar el móvil fuera", ru: "оставлять телефон вне спальни" },
+                  { es: "descansar profundamente", ru: "глубоко высыпаться" }
+                ],
+                grammar: {
+                  rule: "HACER QUE + SUBJUNTIVO (ВЛИЯНИЕ И ПРИЧИНА)",
+                  example: "Mirar noticias por la noche hace que el cerebro siga activo y..."
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      B2: {
+        code: "B2",
+        name: "Avanzado",
+        ruName: "Продвинутый уровень",
+        tagline: "Общество, технологии, культура и сложные дилеммы",
+        description: "Взвешиваем аргументы «за» и «против», рассуждаем о гипотетических сценариях и защищаем свою позицию.",
+        cardBg: "#F3EDF9",
+        badgeBg: "#E05A70",
+        topics: [
+          {
+            id: "b2-tecnologia",
+            title: "Sociedad, tecnología y medios",
+            ruTitle: "Общество, технологии и медиа",
+            questions: [
+              {
+                id: "b2-q1",
+                es: "¿Hasta qué punto crees que la inteligencia artificial cambiará la forma en que aprendemos idiomas?",
+                ru: "До какой степени, по-твоему, искусственный интеллект изменит то, как мы учим языки?",
+                words: [
+                  { es: "herramientas personalizadas", ru: "персонализированные инструменты" },
+                  { es: "sustituir el factor humano", ru: "заменить человеческий фактор" },
+                  { es: "la interacción real", ru: "живое взаимодействие" },
+                  { es: "un arma de doble filo", ru: "палка о двух концах" },
+                  { es: "fomentar la autonomía", ru: "поощрять самостоятельность" }
+                ],
+                grammar: {
+                  rule: "AUNQUE + SUBJUNTIVO / INDICATIVO (УСТУПКА)",
+                  example: "Aunque la IA facilite la práctica diaria, nunca reemplazará la empatía de..."
+                }
+              },
+              {
+                id: "b2-q2",
+                es: "¿Cómo podemos distinguir la información fiable de las noticias falsas en las redes sociales?",
+                ru: "Как мы можем отличать надёжную информацию от фейковых новостей в соцсетях?",
+                words: [
+                  { es: "contrastar las fuentes", ru: "проверять / сопоставлять источники" },
+                  { es: "el pensamiento crítico", ru: "критическое мышление" },
+                  { es: "los titulares sensacionalistas", ru: "сенсационные заголовки" },
+                  { es: "la cámara de eco", ru: "эхо-камера (информационный пузырь)" },
+                  { es: "difundir bulos", ru: "распространять фейки" }
+                ],
+                grammar: {
+                  rule: "PARA QUE + SUBJUNTIVO / ES IMPRESCINDIBLE QUE",
+                  example: "Es imprescindible que contrastemos varias fuentes antes de compartir..."
+                }
+              },
+              {
+                id: "b2-q3",
+                es: "¿Crees que estamos perdiendo la capacidad de aburrirnos y qué consecuencias tiene eso?",
+                ru: "Считаешь ли ты, что мы теряем способность скучать, и какие у этого последствия?",
+                words: [
+                  { es: "la gratificación instantánea", ru: "мгновенное вознаграждение" },
+                  { es: "estimular la imaginación", ru: "стимулировать воображение" },
+                  { es: "estar hiperconectado", ru: "быть постоянно на связи" },
+                  { es: "la capacidad de concentración", ru: "способность концентрироваться" },
+                  { es: "hacer una pausa", ru: "сделать паузу" }
+                ],
+                grammar: {
+                  rule: "CUANTO MÁS... MÁS... (ПРОПОРЦИОНАЛЬНАЯ ЗАВИСИМОСТЬ)",
+                  example: "Cuanto más tiempo pasamos mirando pantallas, menos espacio dejamos a..."
+                }
+              },
+              {
+                id: "b2-q4",
+                es: "¿Deberían las empresas limitar por ley el envío de correos electrónicos fuera del horario laboral?",
+                ru: "Должны ли компании на уровне закона ограничивать отправку рабочих писем в нерабочее время?",
+                words: [
+                  { es: "el derecho a la desconexión digital", ru: "право на цифровой офлайн" },
+                  { es: "marcar límites claros", ru: "обозначать чёткие границы" },
+                  { es: "aumentar el rendimiento", ru: "повышать эффективность" },
+                  { es: "la cultura empresarial", ru: "корпоративная культура" },
+                  { es: "a largo plazo", ru: "в долгосрочной перспективе" }
+                ],
+                grammar: {
+                  rule: "DEBERÍA + INFINITIVO / NO CABE DUDA DE QUE",
+                  example: "No cabe duda de que respetar el descanso mejora el rendimiento a largo plazo..."
+                }
+              }
+            ]
+          },
+          {
+            id: "b2-dilemas",
+            title: "Debates, cultura y dilemas",
+            ruTitle: "Дебаты, культура и дилеммы",
+            questions: [
+              {
+                id: "b2-q5",
+                es: "¿Qué es mejor: tener un único mejor amigo de toda la vida o un círculo amplio de conocidos?",
+                ru: "Что лучше: иметь одного лучшего друга на всю жизнь или широкий круг знакомых?",
+                words: [
+                  { es: "la calidad frente a la cantidad", ru: "качество против количества" },
+                  { es: "un vínculo profundo", ru: "глубокая связь" },
+                  { es: "ampliar horizontes", ru: "расширять кругозор" },
+                  { es: "contar con alguien", ru: "рассчитывать на кого-то" },
+                  { es: "distanciarse con el tiempo", ru: "отдалиться со временем" }
+                ],
+                grammar: {
+                  rule: "LO IDEAL SERÍA QUE + IMPERFECTO DE SUBJUNTIVO",
+                  example: "Lo ideal sería que pudiéramos combinar relaciones profundas con..."
+                }
+              },
+              {
+                id: "b2-q6",
+                es: "¿Crees que el turismo masivo está destruyendo la identidad de las ciudades históricas?",
+                ru: "Считаешь ли ты, что массовый туризм разрушает самобытность исторических городов?",
+                words: [
+                  { es: "el turismo sostenible", ru: "устойчивый / ответственный туризм" },
+                  { es: "encarecer los alquileres", ru: "повышать стоимость аренды" },
+                  { es: "perder la autenticidad", ru: "терять аутентичность" },
+                  { es: "impulsar la economía local", ru: "стимулировать местную экономику" },
+                  { es: "regular el acceso", ru: "регулировать поток / доступ" }
+                ],
+                grammar: {
+                  rule: "SI BIEN ES CIERTO QUE... TAMBIÉN HAY QUE TENER EN CUENTA",
+                  example: "Si bien es cierto que el turismo genera empleo, también encarece la vivienda..."
+                }
+              },
+              {
+                id: "b2-q7",
+                es: "Si pudieras volver atrás en el tiempo y darte un consejo a tu yo de hace diez años, ¿qué le dirías?",
+                ru: "Если бы ты мог вернуться назад во времени и дать совет себе десятилетней давности, что бы ты сказал?",
+                words: [
+                  { es: "no tomarse todo tan en serio", ru: "не воспринимать всё так серьёзно" },
+                  { es: "arriesgarse más", ru: "больше рисковать" },
+                  { es: "aprender de los errores", ru: "учиться на ошибках" },
+                  { es: "valorar el presente", ru: "ценить настоящее" },
+                  { es: "tener paciencia", ru: "иметь терпение" }
+                ],
+                grammar: {
+                  rule: "SI HUBIERA SABIDO... HABRÍA HECHO (3-Й ТИП УСЛОВНЫХ)",
+                  example: "Le diría que no tuviera miedo a equivocarse, porque cada error..."
+                }
+              },
+              {
+                id: "b2-q8",
+                es: "¿Somos realmente libres al tomar decisiones de compra o estamos condicionados por la publicidad?",
+                ru: "Действительно ли мы свободны при принятии решений о покупках или нами управляет реклама?",
+                words: [
+                  { es: "el consumo responsable", ru: "осознанное потребление" },
+                  { es: "crear necesidades artificiales", ru: "создавать искусственные потребности" },
+                  { es: "dejarse llevar por impulsos", ru: "поддаваться импульсам" },
+                  { es: "el estatus social", ru: "социальный статус" },
+                  { es: "cuestionarse antes de comprar", ru: "задавать себе вопрос перед покупкой" }
+                ],
+                grammar: {
+                  rule: "A MENOS QUE + SUBJUNTIVO (ЕСЛИ ТОЛЬКО НЕ)",
+                  example: "Es difícil escapar del marketing a menos que reflexionemos antes de..."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И РАБОТА С LOCALSTORAGE
+     * ============================================================================
+     */
+    const STORAGE_KEY = "escalera_conversacion_progress_v1";
+
+    const state = {
+      currentLevel: "A1",
+      currentTopicId: null,     // null = обзор уровня, string = открытая тема
+      currentQuestionId: null,  // null = список вопросов темы, string = карточка вопроса
+      showHints: true,
+      showQuestionRu: false,
+      vocabAccordionOpen: false,
+      vocabSearchQuery: "",
+      answeredIds: loadProgress(),
+      // Таймер
+      timerDuration: 60,        // 60 или 120 секунд
+      timerRemaining: 60,
+      timerRunning: false,
+      timerFinished: false,
+      timerInterval: null,
+      // Рулетка
+      spunQuestion: null
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.answeredIds]));
+      } catch (e) {
+        console.warn("Не удалось сохранить прогресс в localStorage:", e);
+      }
+    }
+
+    function toggleQuestionAnswered(questionId) {
+      if (state.answeredIds.has(questionId)) {
+        state.answeredIds.delete(questionId);
+      } else {
+        state.answeredIds.add(questionId);
+      }
+      saveProgress();
+      updateGlobalProgressBadge();
+      render();
+    }
+
+    /**
+     * ============================================================================
+     * 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ПОИСКА ДАННЫХ
+     * ============================================================================
+     */
+    function getAllQuestionsFlat(levelFilter = "ALL", topicFilter = "ALL") {
+      const list = [];
+      const levels = levelFilter === "ALL" ? Object.keys(SPANISH_CURRICULUM) : [levelFilter];
+      levels.forEach(lvlCode => {
+        const lvl = SPANISH_CURRICULUM[lvlCode];
+        if (!lvl) return;
+        lvl.topics.forEach(topic => {
+          if (topicFilter !== "ALL" && topic.id !== topicFilter) return;
+          topic.questions.forEach((q, idx) => {
+            list.push({
+              ...q,
+              levelCode: lvl.code,
+              topicId: topic.id,
+              topicTitle: topic.title,
+              indexInTopic: idx + 1
+            });
+          });
+        });
+      });
+      return list;
+    }
+
+    function getLevelVocabularyBank(levelCode) {
+      const lvl = SPANISH_CURRICULUM[levelCode];
+      if (!lvl) return [];
+      const map = new Map();
+      lvl.topics.forEach(topic => {
+        topic.questions.forEach(q => {
+          q.words.forEach(w => {
+            const key = w.es.toLowerCase().trim();
+            if (!map.has(key)) {
+              map.set(key, { es: w.es, ru: w.ru, topic: topic.title });
+            }
+          });
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => a.es.localeCompare(b.es, "es"));
+    }
+
+    function getLevelStats(levelCode) {
+      const questions = getAllQuestionsFlat(levelCode, "ALL");
+      const done = questions.filter(q => state.answeredIds.has(q.id)).length;
+      return { done, total: questions.length };
+    }
+
+    function updateGlobalProgressBadge() {
+      const all = getAllQuestionsFlat("ALL", "ALL");
+      const done = all.filter(q => state.answeredIds.has(q.id)).length;
+      const el = document.getElementById("global-progress-text");
+      if (el) el.textContent = `${done} / ${all.length} hechos`;
+    }
+
+    /**
+     * ============================================================================
+     * 4. УПРАВЛЕНИЕ ТАЙМЕРОМ РЕЧИ
+     * ============================================================================
+     */
+    function resetTimer(newDuration = state.timerDuration) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+      state.timerFinished = false;
+      state.timerDuration = newDuration;
+      state.timerRemaining = newDuration;
+    }
+
+    function toggleTimer() {
+      if (state.timerFinished) {
+        resetTimer(state.timerDuration);
+      }
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        render();
+      } else {
+        state.timerRunning = true;
+        render();
+        state.timerInterval = setInterval(() => {
+          if (state.timerRemaining > 1) {
+            state.timerRemaining -= 1;
+            updateTimerUIOnly();
+          } else {
+            state.timerRemaining = 0;
+            state.timerRunning = false;
+            state.timerFinished = true;
+            clearInterval(state.timerInterval);
+            render();
+          }
+        }, 1000);
+      }
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateTimerUIOnly() {
+      const textEl = document.getElementById("timer-display-text");
+      const barEl = document.getElementById("timer-progress-bar");
+      if (textEl) textEl.textContent = formatSeconds(state.timerRemaining);
+      if (barEl) {
+        const pct = ((state.timerDuration - state.timerRemaining) / state.timerDuration) * 100;
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. ОТРИСОВКА ИНТЕРФЕЙСА (VIEWS)
+     * ============================================================================
+     */
+    function render() {
+      const root = document.getElementById("app-root");
+      if (!root) return;
+
+      if (state.currentQuestionId) {
+        root.innerHTML = renderQuestionPracticeView();
+        bindQuestionPracticeEvents();
+      } else if (state.currentTopicId) {
+        root.innerHTML = renderTopicQuestionsView();
+        bindTopicQuestionsEvents();
+      } else {
+        root.innerHTML = renderLevelOverviewView();
+        bindLevelOverviewEvents();
+      }
+    }
+
+    // --- VIEW 1: ОБЗОР УРОВНЯ, ТЕМЫ И ПОИСКОВЫЙ СЛОВАРЬ ---
+    function renderLevelOverviewView() {
+      const lvl = SPANISH_CURRICULUM[state.currentLevel];
+      const stats = getLevelStats(state.currentLevel);
+      const allWords = getLevelVocabularyBank(state.currentLevel);
+      const q = state.vocabSearchQuery.trim().toLowerCase();
+      const filteredWords = q
+        ? allWords.filter(w => w.es.toLowerCase().includes(q) || w.ru.toLowerCase().includes(q))
+        : allWords;
+
+      const levelTabsHtml = Object.values(SPANISH_CURRICULUM).map(item => {
+        const isActive = item.code === state.currentLevel;
+        const st = getLevelStats(item.code);
+        return `
+          <button data-select-level="${item.code}" class="flex-1 min-w-[74px] py-2.5 px-3 rounded-2xl border text-left transition-all cursor-pointer ${
+            isActive
+              ? "bg-[#2D241E] text-[#FDFBF7] border-[#2D241E] shadow-sm"
+              : "bg-white text-[#2D241E] border-[#E6DFD3] hover:border-[#2D241E]/40"
+          }">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial text-lg font-bold">${item.code}</span>
+              <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
+                isActive ? "bg-white/15 text-[#F6D55C]" : "bg-[#F7F4EB] text-[#6E6259]"
+              }">${st.done}/${st.total}</span>
+            </div>
+            <div class="text-[11px] truncate mt-0.5 ${isActive ? "text-[#D5C7BC]" : "text-[#6E6259]"}">${item.name}</div>
+          </button>
+        `;
+      }).join("");
+
+      const topicsHtml = lvl.topics.map((topic, idx) => {
+        const topicDone = topic.questions.filter(qu => state.answeredIds.has(qu.id)).length;
+        const pct = Math.round((topicDone / topic.questions.length) * 100);
+        return `
+          <div data-open-topic="${topic.id}" class="group bg-[#FDFBF7] hover:bg-white border border-[#E6DFD3] hover:border-[#2D241E]/40 rounded-3xl p-5 sm:p-6 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F7F4EB] text-[#6E6259] border border-[#E6DFD3]">
+                  Tema ${idx + 1} · ${topic.questions.length} preguntas
+                </span>
+                <span class="text-xs font-semibold ${topicDone === topic.questions.length ? "text-[#3B7A47]" : "text-[#6E6259]"}">
+                  ${topicDone} / ${topic.questions.length}
+                </span>
+              </div>
+              <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#2D241E] group-hover:text-[#E05A70] transition-colors leading-snug">
+                ${topic.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-[#6E6259] mt-1">${topic.ruTitle}</p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-[#E6DFD3]/70 flex items-center justify-between gap-3">
+              <div class="flex-1 h-2 bg-[#EFECE3] rounded-full overflow-hidden">
+                <div class="h-full bg-[#3B7A47] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-[#F7F4EB] group-hover:bg-[#2D241E] group-hover:text-white flex items-center justify-center text-sm transition-colors">
+                →
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <!-- Hero Intro -->
+        <section class="mb-7">
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#6E6259] mb-2">
+            <span>Práctica Oral</span>
+            <span>·</span>
+            <span>Niveles A1–B2</span>
+          </div>
+          <h1 class="font-editorial text-3xl sm:text-5xl font-bold tracking-tight text-[#2D241E] leading-[1.1]">
+            Elige tu nivel.<br/>
+            <span class="text-[#E05A70] italic">Empieza a hablar.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-[#6E6259] max-w-2xl mt-3 leading-relaxed">
+            Каждый вопрос снабжён полезной лексикой с переводом, грамматической подсказкой и таймером на 1 минуту. Крутите рулетку или проходите темы по порядку.
+          </p>
+        </section>
+
+        <!-- Level Selector Tabs -->
+        <section aria-label="Выбор уровня" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+          ${levelTabsHtml}
+        </section>
+
+        <!-- Active Level Banner Card -->
+        <section style="background-color: ${lvl.cardBg}" class="rounded-3xl p-5 sm:p-7 border border-[#E6DFD3] mb-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 mb-1">
+                <span class="font-editorial text-3xl sm:text-4xl font-bold text-[#2D241E]">${lvl.code}</span>
+                <span class="text-sm sm:text-base font-semibold text-[#2D241E]/80">· ${lvl.name} (${lvl.ruName})</span>
+              </div>
+              <p class="text-sm text-[#2D241E]/80 max-w-xl mt-1">${lvl.description}</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-spin-current-level" class="bg-[#2D241E] hover:bg-[#46382F] text-[#FDFBF7] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+                <span>🎰</span>
+                <span>Pregunta aleatoria (${lvl.code})</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-[#2D241E]/10 flex items-center justify-between text-xs font-semibold text-[#2D241E]/75">
+            <span>Прогресс уровня ${lvl.code}: ${stats.done} из ${stats.total} вопросов</span>
+            <span>${Math.round((stats.done / Math.max(stats.total, 1)) * 100)}%</span>
+          </div>
+        </section>
+
+        <!-- Topics Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+          ${topicsHtml}
+        </section>
+
+        <!-- Searchable Level Word Bank Accordion -->
+        <section class="bg-[#3B2A20] text-[#FDFBF7] rounded-3xl overflow-hidden border border-[#563F31] shadow-sm">
+          <button id="btn-toggle-vocab-bank" class="w-full p-5 sm:p-6 flex items-center justify-between text-left cursor-pointer hover:bg-[#453126] transition-colors">
+            <div>
+              <h2 class="font-editorial text-xl sm:text-2xl font-bold text-[#FDFBF7]">
+                Todo el vocabulario del nivel ${lvl.code}
+              </h2>
+              <p class="text-xs sm:text-sm text-[#D5C7BC] mt-0.5">
+                ${allWords.length} слов и выражений по всем темам уровня с переводом на русский
+              </p>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-sm transition-transform duration-200 ${state.vocabAccordionOpen ? "rotate-180" : ""}">
+              ▼
+            </span>
+          </button>
+
+          ${
+            state.vocabAccordionOpen
+              ? `
+            <div class="px-5 sm:px-6 pb-6 border-t border-white/10 pt-4">
+              <div class="relative mb-4">
+                <input
+                  id="input-vocab-search"
+                  type="text"
+                  value="${state.vocabSearchQuery.replace(/"/g, "&quot;")}"
+                  placeholder="Buscar en español o ruso... (Поиск по-испански или по-русски)"
+                  class="w-full bg-[#2B1E17] border border-[#6B4F40] rounded-2xl px-4 py-3 text-sm text-[#FDFBF7] placeholder-[#9E8E82] focus:outline-none focus:border-[#F6D55C]"
+                />
+                ${
+                  state.vocabSearchQuery
+                    ? `<button id="btn-clear-vocab-search" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#D5C7BC] hover:text-white cursor-pointer">Очистить</button>`
+                    : ""
+                }
+              </div>
+
+              <div class="max-h-80 overflow-y-auto divide-y divide-white/10 pr-1">
+                ${
+                  filteredWords.length > 0
+                    ? filteredWords
+                        .map(
+                          w => `
+                      <div class="py-2.5 flex items-baseline justify-between gap-4 text-sm">
+                        <span class="font-semibold text-[#F6D55C]">${w.es}</span>
+                        <span class="text-[#E6DFD3] text-right">${w.ru}</span>
+                      </div>
+                    `
+                        )
+                        .join("")
+                    : `<p class="py-6 text-center text-sm text-[#D5C7BC]">Ничего не найдено по запросу «${state.vocabSearchQuery}»</p>`
+                }
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </section>
+      `;
+    }
+
+    // --- VIEW 2: СПИСОК ВОПРОСОВ ВЫБРАННОЙ ТЕМЫ ---
+    function renderTopicQuestionsView() {
+      const lvl = SPANISH_CURRICULUM[state.currentLevel];
+      const topic = lvl.topics.find(t => t.id === state.currentTopicId);
+      if (!topic) return "";
+
+      const doneCount = topic.questions.filter(q => state.answeredIds.has(q.id)).length;
+
+      const questionsListHtml = topic.questions
+        .map((q, index) => {
+          const isDone = state.answeredIds.has(q.id);
+          return `
+            <div data-open-question="${q.id}" class="group bg-[#FDFBF7] hover:bg-white border ${
+            isDone ? "border-[#3B7A47]/40 bg-[#EDF6EE]/40" : "border-[#E6DFD3]"
+          } rounded-2xl p-4 sm:p-5 transition-all cursor-pointer flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span class="mt-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                  isDone
+                    ? "bg-[#3B7A47] text-white"
+                    : "bg-[#F7F4EB] text-[#6E6259] border border-[#E6DFD3]"
+                }">
+                  ${isDone ? "✓" : `Q${index + 1}`}
+                </span>
+                <div>
+                  <h3 class="font-semibold text-base sm:text-lg text-[#2D241E] group-hover:text-[#E05A70] transition-colors leading-snug">
+                    ${q.es}
+                  </h3>
+                  <p class="text-xs text-[#6E6259] mt-1">${q.ru}</p>
+                  <div class="flex flex-wrap gap-1.5 mt-2.5">
+                    ${q.words
+                      .slice(0, 3)
+                      .map(
+                        w =>
+                          `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#FCEEE9] text-[#8C3745] font-medium">${w.es}</span>`
+                      )
+                      .join("")}
+                    ${
+                      q.words.length > 3
+                        ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#F7F4EB] text-[#6E6259]">+${q.words.length - 3}</span>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+              <span class="text-sm text-[#6E6259] group-hover:translate-x-1 transition-transform mt-1">→</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="mb-5 flex items-center justify-between gap-3">
+          <button id="btn-back-to-level" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full bg-white border border-[#E6DFD3] hover:bg-[#EFECE3] transition-colors cursor-pointer">
+            <span>←</span>
+            <span>Уровень ${lvl.code}</span>
+          </button>
+
+          <span class="text-xs font-semibold text-[#6E6259]">
+            Пройдено: ${doneCount} / ${topic.questions.length}
+          </span>
+        </div>
+
+        <div class="mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#E05A70] mb-1">
+            ${lvl.code} · ${lvl.name}
+          </div>
+          <h1 class="font-editorial text-2xl sm:text-4xl font-bold text-[#2D241E]">${topic.title}</h1>
+          <p class="text-sm text-[#6E6259] mt-1">${topic.ruTitle}</p>
+        </div>
+
+        <div class="space-y-3">
+          ${questionsListHtml}
+        </div>
+      `;
+    }
+
+    // --- VIEW 3: КАРТОЧКА ПРАКТИКИ ВОПРОСА (С ПОДСКАЗКАМИ И ТАЙМЕРОМ) ---
+    function renderQuestionPracticeView() {
+      const lvl = SPANISH_CURRICULUM[state.currentLevel];
+      const topic = lvl.topics.find(t => t.id === state.currentTopicId);
+      if (!topic) return "";
+
+      const qIndex = topic.questions.findIndex(q => q.id === state.currentQuestionId);
+      const question = topic.questions[qIndex];
+      if (!question) return "";
+
+      const isDone = state.answeredIds.has(question.id);
+      const prevQ = qIndex > 0 ? topic.questions[qIndex - 1] : null;
+      const nextQ = qIndex < topic.questions.length - 1 ? topic.questions[qIndex + 1] : null;
+      const timerPct = ((state.timerDuration - state.timerRemaining) / state.timerDuration) * 100;
+
+      return `
+        <!-- Top Breadcrumb Bar -->
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-back-to-topic" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full bg-white border border-[#E6DFD3] hover:bg-[#EFECE3] transition-colors cursor-pointer">
+            <span>←</span>
+            <span>${topic.title}</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-toggle-hints" class="text-xs font-semibold px-3.5 py-2 rounded-full border border-[#E6DFD3] bg-white hover:bg-[#F7F4EB] transition-colors cursor-pointer">
+              ${state.showHints ? "Ocultar pistas (Скрыть подсказки)" : "Mostrar pistas (Показать подсказки)"}
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Practice Card -->
+        <article class="bg-[#FDFBF7] border border-[#E6DFD3] rounded-3xl p-5 sm:p-8 shadow-xs">
+          <!-- Meta Tag -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#6E6259] mb-4">
+            <span>${lvl.code} · Вопрос ${qIndex + 1} из ${topic.questions.length} · ${topic.title}</span>
+            ${
+              isDone
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-[#B4E3B7]/60 text-[#23532C]">✓ Отвечено</span>`
+                : ""
+            }
+          </div>
+
+          <!-- Question Text -->
+          <h1 class="font-editorial text-2xl sm:text-4xl font-bold text-[#2D241E] leading-tight">
+            ${question.es}
+          </h1>
+
+          <!-- Optional Russian Translation -->
+          <div class="mt-3">
+            ${
+              state.showQuestionRu
+                ? `<p class="text-sm sm:text-base text-[#6E6259] bg-[#F7F4EB] px-3.5 py-2 rounded-xl border border-[#E6DFD3] inline-block">${question.ru}</p>`
+                : `<button id="btn-reveal-ru" class="text-xs font-medium text-[#6E6259] hover:text-[#2D241E] underline underline-offset-2 cursor-pointer">Показать перевод вопроса</button>`
+            }
+          </div>
+
+          <!-- Hints Section (Words & Grammar) -->
+          ${
+            state.showHints
+              ? `
+            <div class="mt-7 pt-6 border-t border-[#E6DFD3] space-y-6">
+              <!-- Words & Phrases -->
+              <div>
+                <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#6E6259] mb-3">
+                  Vocabulario útil (Полезные слова и фразы)
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                  ${question.words
+                    .map(
+                      w => `
+                    <div class="group bg-[#FCEEE9] border border-[#E05A70]/25 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+                      <span class="font-semibold text-[#7A2735]">${w.es}</span>
+                      <span class="text-[#6E6259] ml-1.5">— ${w.ru}</span>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <!-- Grammar Structure -->
+              <div class="bg-[#F7F4EB] border border-[#E6DFD3] rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase tracking-widest text-[#3B7A47] mb-1">
+                  Gramática para practicar · ${question.grammar.rule}
+                </div>
+                <p class="font-editorial italic text-base sm:text-lg text-[#2D241E]">
+                  «${question.grammar.example}»
+                </p>
+              </div>
+            </div>
+          `
+              : ""
+          }
+
+          <!-- Speaking Timer Box -->
+          <div class="mt-7 pt-6 border-t border-[#E6DFD3]">
+            <div class="bg-[#2D241E] text-[#FDFBF7] rounded-2xl p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-lg">⏱</span>
+                  <div>
+                    <div class="text-xs font-semibold text-[#D5C7BC]">Таймер говорения</div>
+                    <div id="timer-display-text" class="font-mono text-2xl font-bold text-[#F6D55C]">
+                      ${formatSeconds(state.timerRemaining)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Duration Switch (1 min / 2 min) & Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="bg-white/10 rounded-full p-0.5 text-xs flex">
+                    <button data-set-duration="60" class="px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+                      state.timerDuration === 60 ? "bg-[#F6D55C] text-[#2D241E] font-bold" : "text-[#D5C7BC]"
+                    }">1 мин</button>
+                    <button data-set-duration="120" class="px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
+                      state.timerDuration === 120 ? "bg-[#F6D55C] text-[#2D241E] font-bold" : "text-[#D5C7BC]"
+                    }">2 мин</button>
+                  </div>
+
+                  <button id="btn-timer-toggle" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    state.timerRunning
+                      ? "bg-[#E05A70] text-white"
+                      : "bg-[#B4E3B7] text-[#1D4424] hover:bg-[#a2d8a6]"
+                  }">
+                    ${state.timerRunning ? "Пауза" : state.timerFinished ? "Заново" : "Старт"}
+                  </button>
+
+                  <button id="btn-timer-reset" title="Сбросить таймер" class="px-3 py-2 rounded-full text-xs bg-white/10 hover:bg-white/20 text-[#FDFBF7] cursor-pointer">
+                    ↺
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                <div id="timer-progress-bar" class="h-full bg-[#F6D55C] transition-all duration-300" style="width: ${timerPct}%"></div>
+              </div>
+
+              ${
+                state.timerFinished
+                  ? `<p class="text-xs text-[#B4E3B7] font-medium mt-2.5">¡Tiempo completado! Отличная тренировка — отметьте вопрос как пройденный.</p>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <!-- Primary Action Row -->
+          <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <button id="btn-mark-answered" class="flex-1 py-3 px-5 rounded-full font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              isDone
+                ? "bg-[#3B7A47] text-white shadow-xs"
+                : "bg-white border-2 border-[#2D241E] text-[#2D241E] hover:bg-[#2D241E] hover:text-white"
+            }">
+              <span>${isDone ? "✓ Отмечено как пройденное" : "✓ Marcar como respondida (Готово)"}</span>
+            </button>
+
+            <button id="btn-spin-again-from-card" class="py-3 px-5 rounded-full font-semibold text-sm bg-[#FCEEE9] hover:bg-[#f8dfe7] text-[#8C3745] border border-[#E05A70]/30 transition-colors cursor-pointer">
+              🎰 Другой случайный вопрос
+            </button>
+          </div>
+        </article>
+
+        <!-- Prev / Next Navigation -->
+        <div class="mt-5 flex items-center justify-between gap-3">
+          <button ${!prevQ ? "disabled" : ""} data-nav-question="${prevQ ? prevQ.id : ""}" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border border-[#E6DFD3] bg-white disabled:opacity-40 hover:bg-[#EFECE3] cursor-pointer disabled:cursor-not-allowed">
+            ← Предыдущий
+          </button>
+          <button ${!nextQ ? "disabled" : ""} data-nav-question="${nextQ ? nextQ.id : ""}" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border border-[#E6DFD3] bg-white disabled:opacity-40 hover:bg-[#EFECE3] cursor-pointer disabled:cursor-not-allowed">
+            Следующий →
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 6. ПРИВЯЗКА СОБЫТИЙ ДЛЯ КАЖДОГО ЭКРАНА
+     * ============================================================================
+     */
+    function bindLevelOverviewEvents() {
+      document.querySelectorAll("[data-select-level]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentLevel = btn.getAttribute("data-select-level");
+          state.vocabSearchQuery = "";
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-open-topic]").forEach(card => {
+        card.addEventListener("click", () => {
+          state.currentTopicId = card.getAttribute("data-open-topic");
+          render();
+        });
+      });
+
+      const spinLvlBtn = document.getElementById("btn-spin-current-level");
+      if (spinLvlBtn) {
+        spinLvlBtn.addEventListener("click", () => openQuestionMachine(state.currentLevel, "ALL", true));
+      }
+
+      const vocabToggleBtn = document.getElementById("btn-toggle-vocab-bank");
+      if (vocabToggleBtn) {
+        vocabToggleBtn.addEventListener("click", () => {
+          state.vocabAccordionOpen = !state.vocabAccordionOpen;
+          render();
+        });
+      }
+
+      const searchInput = document.getElementById("input-vocab-search");
+      if (searchInput) {
+        searchInput.addEventListener("input", e => {
+          state.vocabSearchQuery = e.target.value;
+          const cursorPos = e.target.selectionStart;
+          render();
+          const refreshedInput = document.getElementById("input-vocab-search");
+          if (refreshedInput) {
+            refreshedInput.focus();
+            refreshedInput.setSelectionRange(cursorPos, cursorPos);
+          }
+        });
+      }
+
+      const clearSearchBtn = document.getElementById("btn-clear-vocab-search");
+      if (clearSearchBtn) {
+        clearSearchBtn.addEventListener("click", () => {
+          state.vocabSearchQuery = "";
+          render();
+        });
+      }
+    }
+
+    function bindTopicQuestionsEvents() {
+      const backBtn = document.getElementById("btn-back-to-level");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          state.currentTopicId = null;
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-open-question]").forEach(card => {
+        card.addEventListener("click", () => {
+          state.currentQuestionId = card.getAttribute("data-open-question");
+          state.showQuestionRu = false;
+          resetTimer(60);
+          render();
+        });
+      });
+    }
+
+    function bindQuestionPracticeEvents() {
+      const backTopicBtn = document.getElementById("btn-back-to-topic");
+      if (backTopicBtn) {
+        backTopicBtn.addEventListener("click", () => {
+          resetTimer(60);
+          state.currentQuestionId = null;
+          render();
+        });
+      }
+
+      const toggleHintsBtn = document.getElementById("btn-toggle-hints");
+      if (toggleHintsBtn) {
+        toggleHintsBtn.addEventListener("click", () => {
+          state.showHints = !state.showHints;
+          render();
+        });
+      }
+
+      const revealRuBtn = document.getElementById("btn-reveal-ru");
+      if (revealRuBtn) {
+        revealRuBtn.addEventListener("click", () => {
+          state.showQuestionRu = true;
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-set-duration]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sec = Number(btn.getAttribute("data-set-duration"));
+          resetTimer(sec);
+          render();
+        });
+      });
+
+      const timerToggleBtn = document.getElementById("btn-timer-toggle");
+      if (timerToggleBtn) timerToggleBtn.addEventListener("click", toggleTimer);
+
+      const timerResetBtn = document.getElementById("btn-timer-reset");
+      if (timerResetBtn) {
+        timerResetBtn.addEventListener("click", () => {
+          resetTimer(state.timerDuration);
+          render();
+        });
+      }
+
+      const markBtn = document.getElementById("btn-mark-answered");
+      if (markBtn) {
+        markBtn.addEventListener("click", () => toggleQuestionAnswered(state.currentQuestionId));
+      }
+
+      const spinAgainBtn = document.getElementById("btn-spin-again-from-card");
+      if (spinAgainBtn) {
+        spinAgainBtn.addEventListener("click", () => openQuestionMachine(state.currentLevel, "ALL", true));
+      }
+
+      document.querySelectorAll("[data-nav-question]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextId = btn.getAttribute("data-nav-question");
+          if (nextId) {
+            state.currentQuestionId = nextId;
+            state.showQuestionRu = false;
+            resetTimer(60);
+            render();
+          }
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 7. ЛОГИКА МОДАЛЬНОЙ РУЛЕТКИ ВОПРОСОВ ("QUESTION MACHINE")
+     * ============================================================================
+     */
+    let isSpinning = false;
+
+    function populateMachineTopicDropdown(selectedLevel) {
+      const topicSelect = document.getElementById("machine-topic-select");
+      if (!topicSelect) return;
+
+      const levels = selectedLevel === "ALL" ? Object.keys(SPANISH_CURRICULUM) : [selectedLevel];
+      let optionsHtml = `<option value="ALL">Todos los temas (Все темы)</option>`;
+
+      levels.forEach(lvlCode => {
+        const lvl = SPANISH_CURRICULUM[lvlCode];
+        lvl.topics.forEach(t => {
+          optionsHtml += `<option value="${t.id}">${lvlCode} · ${t.title}</option>`;
+        });
+      });
+
+      topicSelect.innerHTML = optionsHtml;
+    }
+
+    function openQuestionMachine(presetLevel = "ALL", presetTopic = "ALL", autoSpin = false) {
+      const modal = document.getElementById("machine-modal");
+      const levelSelect = document.getElementById("machine-level-select");
+      const topicSelect = document.getElementById("machine-topic-select");
+
+      levelSelect.value = presetLevel;
+      populateMachineTopicDropdown(presetLevel);
+      topicSelect.value = presetTopic;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (autoSpin) {
+        spinSlotReel();
+      } else {
+        const pool = getAllQuestionsFlat(levelSelect.value, topicSelect.value);
+        if (pool.length >= 3) {
+          updateReelTexts(pool[0], pool[1], pool[2]);
+          state.spunQuestion = pool[1];
+        }
+      }
+    }
+
+    function closeQuestionMachine() {
+      const modal = document.getElementById("machine-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function updateReelTexts(prevQ, currQ, nextQ) {
+      document.getElementById("reel-prev").textContent = prevQ ? prevQ.es : "";
+      document.getElementById("reel-current").textContent = currQ ? currQ.es : "";
+      document.getElementById("reel-next").textContent = nextQ ? nextQ.es : "";
+    }
+
+    function spinSlotReel() {
+      if (isSpinning) return;
+
+      const levelVal = document.getElementById("machine-level-select").value;
+      const topicVal = document.getElementById("machine-topic-select").value;
+      const pool = getAllQuestionsFlat(levelVal, topicVal);
+
+      if (pool.length === 0) return;
+
+      isSpinning = true;
+      const leverBtn = document.getElementById("btn-pull-lever");
+      leverBtn.classList.add("lever-pulled");
+      setTimeout(() => leverBtn.classList.remove("lever-pulled"), 400);
+
+      let step = 0;
+      const totalSteps = 16;
+      let delay = 55;
+
+      function tick() {
+        const randIdx = Math.floor(Math.random() * pool.length);
+        const prevIdx = (randIdx - 1 + pool.length) % pool.length;
+        const nextIdx = (randIdx + 1) % pool.length;
+
+        state.spunQuestion = pool[randIdx];
+        updateReelTexts(pool[prevIdx], pool[randIdx], pool[nextIdx]);
+
+        step++;
+        if (step < totalSteps) {
+          delay = Math.round(delay * 1.13); // плавное замедление барабана
+          setTimeout(tick, delay);
+        } else {
+          isSpinning = false;
+        }
+      }
+
+      tick();
+    }
+
+    /**
+     * ============================================================================
+     * 8. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+     * ============================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      updateGlobalProgressBadge();
+      render();
+
+      // Переход на главную страницу уровня
+      document.getElementById("btn-home").addEventListener("click", () => {
+        resetTimer(60);
+        state.currentTopicId = null;
+        state.currentQuestionId = null;
+        render();
+      });
+
+      // Кнопка открытия рулетки в шапке
+      document.getElementById("btn-open-machine").addEventListener("click", () => {
+        openQuestionMachine(state.currentLevel, "ALL", true);
+      });
+
+      document.getElementById("btn-close-machine").addEventListener("click", closeQuestionMachine);
+
+      document.getElementById("machine-modal").addEventListener("click", e => {
+        if (e.target.id === "machine-modal") closeQuestionMachine();
+      });
+
+      document.getElementById("machine-level-select").addEventListener("change", e => {
+        populateMachineTopicDropdown(e.target.value);
+        spinSlotReel();
+      });
+
+      document.getElementById("machine-topic-select").addEventListener("change", () => {
+        spinSlotReel();
+      });
+
+      document.getElementById("btn-spin-reel").addEventListener("click", spinSlotReel);
+      document.getElementById("btn-pull-lever").addEventListener("click", spinSlotReel);
+
+      document.getElementById("btn-open-spun-question").addEventListener("click", () => {
+        if (!state.spunQuestion) return;
+        const target = state.spunQuestion;
+        closeQuestionMachine();
+        resetTimer(60);
+        state.currentLevel = target.levelCode;
+        state.currentTopicId = target.topicId;
+        state.currentQuestionId = target.id;
+        state.showQuestionRu = false;
+        render();
+      });
+
+      // Модалка сброса прогресса
+      const confirmModal = document.getElementById("confirm-modal");
+      document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      });
+
+      document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+      });
+
+      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+        state.answeredIds.clear();
+        saveProgress();
+        updateGlobalProgressBadge();
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        render();
+      });
+    });
+  </script>
+</body>
+</html>
